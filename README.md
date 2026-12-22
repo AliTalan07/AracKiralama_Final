@@ -59,8 +59,7 @@
 
 1. `AracKiralama_Final.sln` dosyasını Visual Studio ile aç.
 2. **Araçlar → NuGet Paket Yöneticisi → Paket Yöneticisi Konsolu**'nda sırayla çalıştır:
-   ```
-   Add-Migration FinalKurulum
+   ```   
    Update-Database
    ```
 3. **F5** ile çalıştır. Roller, hesaplar ve örnek veriler ilk açılışta otomatik eklenir.
