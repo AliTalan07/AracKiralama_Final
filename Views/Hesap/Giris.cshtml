@@ -1,0 +1,48 @@
+@model GirisViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="container">
+    <div class="auth-kutu kart-panel">
+        <div class="text-center mb-4">
+            <i class="bi bi-person-circle text-accent" style="font-size:3rem"></i>
+            <h1 class="h4 fw-bold mt-2">Giriş Yap</h1>
+            <p class="text-muted small mb-0">Hesabınıza giriş yaparak kiralama yapabilirsiniz.</p>
+        </div>
+
+        <form asp-action="Giris" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" />
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="BeniHatirla" class="form-check-input" />
+                <label asp-for="BeniHatirla" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-accent w-100 py-2">Giriş Yap</button>
+        </form>
+
+        <p class="text-center small mt-3 mb-0">Hesabın yok mu? <a asp-action="Kayit">Hemen üye ol</a></p>
+
+        <div class="alert alert-light border small mt-4 mb-0">
+            <strong>Demo hesaplar</strong><br />
+            Yönetici: admin@arackiralama.com / Admin123!<br />
+            Personel: personel@arackiralama.com / Personel123!<br />
+            Üye: uye@arackiralama.com / Uye123!
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

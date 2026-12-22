@@ -1,0 +1,103 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Özet";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="panel istatistik">
+            <div class="ikon ikon-turuncu"><i class="bi bi-car-front"></i></div>
+            <div>
+                <div class="deger">@Model.AracSayisi</div>
+                <div class="etiket">Toplam araç · @Model.MusaitAracSayisi müsait</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="panel istatistik">
+            <div class="ikon ikon-mavi"><i class="bi bi-calendar-check"></i></div>
+            <div>
+                <div class="deger">@Model.KiralamaSayisi</div>
+                <div class="etiket">Kiralama · @Model.AktifKiralamaSayisi teslimde</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="panel istatistik">
+            <div class="ikon ikon-mor"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="deger" id="dashBekleyen">@Model.BekleyenKiralamaSayisi</div>
+                <div class="etiket">Onay bekleyen talep</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="panel istatistik">
+            <div class="ikon ikon-yesil"><i class="bi bi-cash-stack"></i></div>
+            <div>
+                <div class="deger" style="font-size:1.3rem">@Model.ToplamGelir.TL()</div>
+                <div class="etiket">Toplam ciro · <span id="dashUye">@Model.UyeSayisi</span> üye · @Model.PersonelSayisi personel</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="panel h-100">
+            <div class="panel-baslik">
+                <h2>Son Kiralamalar</h2>
+                <a asp-controller="Kiralama" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tümü</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th>#</th><th>Müşteri</th><th>Araç</th><th>Tarih</th><th>Tutar</th><th>Durum</th></tr>
+                    </thead>
+                    <tbody id="sonKiralamalar">
+                        @foreach (var k in Model.SonKiralamalar)
+                        {
+                            <tr>
+                                <td class="text-muted">@k.Id</td>
+                                <td>@k.Kullanici?.AdSoyad</td>
+                                <td>@k.Arac?.TamAd <div class="small text-muted">@k.Arac?.Plaka</div></td>
+                                <td class="small">@k.BaslangicTarihi.Tarih() – @k.BitisTarihi.Tarih()</td>
+                                <td class="fw-semibold">@k.ToplamTutar.TL()</td>
+                                <td><span id="dash-durum-@k.Id" class="badge @k.Durum.RozetSinifi()">@k.Durum.GorunenAd()</span></td>
+                            </tr>
+                        }
+                        @if (!Model.SonKiralamalar.Any())
+                        {
+                            <tr><td colspan="6" class="text-center text-muted py-4">Henüz kiralama yok.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="panel h-100">
+            <div class="panel-baslik"><h2>Kategorilere Göre Araçlar</h2></div>
+            <div class="panel-govde">
+                <canvas id="kategoriGrafik" height="260"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('kategoriGrafik'), {
+            type: 'doughnut',
+            data: {
+                labels: @Json.Serialize(Model.KategoriAdlari),
+                datasets: [{
+                    data: @Json.Serialize(Model.KategoriAracSayilari),
+                    backgroundColor: ['#f97316', '#2563eb', '#16a34a', '#7c3aed', '#0ea5e9', '#e11d48', '#64748b']
+                }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+        });
+    </script>
+}

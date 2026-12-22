@@ -1,0 +1,124 @@
+:root {
+    --lacivert: #0f1b2d;
+    --lacivert-2: #172a45;
+    --vurgu: #f97316;
+    --vurgu-koyu: #ea580c;
+    --gri-zemin: #f4f6fa;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--gri-zemin);
+    color: #1f2937;
+    font-size: 15px;
+}
+
+.text-accent { color: var(--vurgu) !important; }
+
+.btn-accent {
+    background: var(--vurgu);
+    border-color: var(--vurgu);
+    color: #fff;
+    font-weight: 600;
+}
+.btn-accent:hover, .btn-accent:focus {
+    background: var(--vurgu-koyu);
+    border-color: var(--vurgu-koyu);
+    color: #fff;
+}
+
+.site-nav { background: var(--lacivert); }
+.site-nav .nav-link { color: rgba(255,255,255,.8); }
+.site-nav .nav-link:hover { color: #fff; }
+
+/* Hero */
+.hero {
+    background: linear-gradient(120deg, var(--lacivert) 0%, var(--lacivert-2) 60%, #1e3a5f 100%);
+    color: #fff;
+    padding: 72px 0 96px;
+    position: relative;
+    overflow: hidden;
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    right: -120px; top: -120px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(249,115,22,.35), transparent 70%);
+}
+.hero h1 { font-weight: 800; letter-spacing: -0.02em; }
+.hero .lead { color: rgba(255,255,255,.75); }
+.hero-ozellik { color: rgba(255,255,255,.85); font-size: .95rem; }
+.hero-ozellik i { color: var(--vurgu); }
+
+.arama-kutusu {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 12px 40px rgba(15,27,45,.18);
+    margin-top: -56px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Araç kartları */
+.arac-kart {
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15,27,45,.06);
+    transition: transform .15s ease, box-shadow .15s ease;
+    height: 100%;
+}
+.arac-kart:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15,27,45,.12);
+}
+.arac-resim {
+    height: 190px;
+    background: linear-gradient(135deg, #e5e9f0, #cfd8e3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.arac-resim img { width: 100%; height: 100%; object-fit: cover; }
+.arac-resim .bi { font-size: 4.5rem; color: #94a3b8; }
+.arac-resim .rozet-kategori {
+    position: absolute; top: 12px; left: 12px;
+}
+.arac-resim .rozet-durum {
+    position: absolute; top: 12px; right: 12px;
+}
+.arac-ozellikler { font-size: .85rem; color: #64748b; }
+.arac-ozellikler span { margin-right: 12px; white-space: nowrap; }
+.arac-fiyat { font-size: 1.35rem; font-weight: 800; color: var(--lacivert); }
+.arac-fiyat small { font-size: .8rem; font-weight: 500; color: #64748b; }
+
+.kategori-filtre .btn { border-radius: 999px; }
+
+.detay-resim {
+    height: 360px;
+    border-radius: 16px;
+}
+
+.kart-panel {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15,27,45,.06);
+    padding: 24px;
+}
+
+.auth-kutu {
+    max-width: 440px;
+    margin: 48px auto;
+}
+
+.site-footer { background: var(--lacivert); color: #fff; }
+.site-footer a { color: rgba(255,255,255,.7); text-decoration: none; }
+.site-footer a:hover { color: #fff; }
+
+/* Hata yoksa doğrulama özetini gizle */
+.validation-summary-valid { display: none; }
+.field-validation-error { display: block; }

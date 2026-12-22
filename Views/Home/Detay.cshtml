@@ -1,0 +1,112 @@
+@model AracDetayViewModel
+@{
+    var a = Model.Arac;
+    ViewData["Title"] = a.TamAd;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-kategoriId="@a.KategoriId">@a.Kategori?.Ad</a></li>
+            <li class="breadcrumb-item active">@a.TamAd</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="arac-resim detay-resim">
+                @if (!string.IsNullOrEmpty(a.ResimYolu))
+                {
+                    <img src="@a.ResimYolu" alt="@a.TamAd" style="border-radius:16px" />
+                }
+                else
+                {
+                    <i class="bi bi-car-front-fill" style="font-size:7rem"></i>
+                }
+            </div>
+
+            <div class="kart-panel mt-4">
+                <h1 class="h3 fw-bold">@a.TamAd <span class="text-muted fs-5">@a.Yil</span></h1>
+                <p class="text-muted"><i class="bi bi-geo-alt"></i> @a.Sube?.Ad — @a.Sube?.Adres</p>
+                <div class="row text-center g-3 my-2">
+                    <div class="col-3"><div class="border rounded-3 py-3"><i class="bi bi-fuel-pump fs-4 text-accent"></i><div class="small mt-1">@a.YakitTipi.GorunenAd()</div></div></div>
+                    <div class="col-3"><div class="border rounded-3 py-3"><i class="bi bi-gear fs-4 text-accent"></i><div class="small mt-1">@a.VitesTipi.GorunenAd()</div></div></div>
+                    <div class="col-3"><div class="border rounded-3 py-3"><i class="bi bi-people fs-4 text-accent"></i><div class="small mt-1">@a.KoltukSayisi koltuk</div></div></div>
+                    <div class="col-3"><div class="border rounded-3 py-3"><i class="bi bi-tag fs-4 text-accent"></i><div class="small mt-1">@a.Kategori?.Ad</div></div></div>
+                </div>
+                @if (!string.IsNullOrEmpty(a.Aciklama))
+                {
+                    <p class="mt-3 mb-0">@a.Aciklama</p>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="kart-panel position-sticky" style="top:90px">
+                <div class="arac-fiyat mb-3">@a.GunlukFiyat.TL() <small>/ gün</small></div>
+
+                @if (!a.MusaitMi)
+                {
+                    <div class="alert alert-warning"><i class="bi bi-info-circle"></i> Bu araç şu an kiralamaya kapalı.</div>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <p class="text-muted">Kiralama yapmak için giriş yapmalısınız.</p>
+                    <a asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@Url.Action("Detay", new { id = a.Id })" class="btn btn-accent w-100">Giriş Yap ve Kirala</a>
+                }
+                else
+                {
+                    <form asp-action="Kirala" method="post" id="kiralaForm">
+                        <div asp-validation-summary="All" class="text-danger small"></div>
+                        <input type="hidden" asp-for="Form.AracId" />
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label asp-for="Form.BaslangicTarihi" class="form-label small fw-semibold"></label>
+                                <input asp-for="Form.BaslangicTarihi" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="Form.BitisTarihi" class="form-label small fw-semibold"></label>
+                                <input asp-for="Form.BitisTarihi" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <label asp-for="Form.Not" class="form-label small fw-semibold"></label>
+                            <textarea asp-for="Form.Not" class="form-control" rows="2" placeholder="Ek talebiniz (bebek koltuğu vb.)"></textarea>
+                        </div>
+
+                        <div id="fiyatOzet" class="alert alert-light border mt-3 mb-3 small">Tarih seçin, tutar hesaplansın.</div>
+
+                        <button type="submit" class="btn btn-accent w-100 py-2"><i class="bi bi-calendar-check"></i> Kiralama Talebi Gönder</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX: tarih değiştikçe fiyatı ve müsaitliği sunucudan sorgula
+        $(function () {
+            const $bas = $('#Form_BaslangicTarihi'), $bit = $('#Form_BitisTarihi'), $ozet = $('#fiyatOzet');
+            if (!$bas.length) return;
+
+            function hesapla() {
+                if (!$bas.val() || !$bit.val()) return;
+                $.get('@Url.Action("FiyatHesapla")', { aracId: @a.Id, baslangic: $bas.val(), bitis: $bit.val() })
+                    .done(function (r) {
+                        if (!r.basarili) {
+                            $ozet.attr('class', 'alert alert-warning mt-3 mb-3 small').text(r.mesaj);
+                            return;
+                        }
+                        const tutar = r.toplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+                        $ozet.attr('class', 'alert mt-3 mb-3 small ' + (r.musait ? 'alert-success' : 'alert-danger'))
+                            .html(`<strong>${r.gun} gün</strong> × günlük fiyat = <strong>${tutar} ₺</strong><br>${r.mesaj}`);
+                    });
+            }
+            $bas.add($bit).on('change', hesapla);
+            hesapla();
+        });
+    </script>
+}

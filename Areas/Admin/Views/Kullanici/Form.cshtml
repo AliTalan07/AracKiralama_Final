@@ -1,0 +1,75 @@
+@model KullaniciFormViewModel
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni Kullanıcı" : "Kullanıcı Düzenle";
+}
+
+<div class="panel" style="max-width:820px">
+    <div class="panel-baslik"><h2>@ViewData["Title"]</h2></div>
+    <div class="panel-govde">
+        <form asp-action="@(yeni ? "Ekle" : "Duzenle")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="AdSoyad" class="form-label"></label>
+                    <input asp-for="AdSoyad" class="form-control" />
+                    <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <div class="form-text">@(yeni ? "En az 6 karakter, en az bir rakam ve küçük harf." : "Değiştirmek istemiyorsanız boş bırakın.")</div>
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+
+                <!-- FİNAL - Rol yönetimi: kullanıcıya bir veya birden fazla rol atanır -->
+                <div class="col-12">
+                    <label class="form-label">Roller</label>
+                    <div class="d-flex flex-wrap gap-3 border rounded-3 p-3">
+                        @foreach (var rol in Model.TumRoller)
+                        {
+                            var secili = Model.SeciliRoller.Contains(rol);
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SeciliRoller" value="@rol" id="rol-@rol" checked="@secili" />
+                                <label class="form-check-label" for="rol-@rol">@rol</label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="SeciliRoller" class="text-danger small"></span>
+                    <div class="form-text">
+                        <strong>Admin:</strong> her şeye erişir ·
+                        <strong>Personel:</strong> araç ve kiralama yönetimi ·
+                        <strong>Uye:</strong> siteden kiralama yapar
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input asp-for="AktifMi" class="form-check-input" role="switch" />
+                        <label asp-for="AktifMi" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
+                <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

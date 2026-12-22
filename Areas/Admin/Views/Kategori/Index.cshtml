@@ -1,0 +1,135 @@
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+<div class="panel">
+    <div class="panel-baslik">
+        <h2>Kategori Listesi <span class="badge bg-light text-dark ms-1">AJAX</span></h2>
+        <button type="button" class="btn btn-sm btn-accent" id="yeniKategoriBtn">
+            <i class="bi bi-plus-lg"></i> Yeni Kategori
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th>Ad</th><th>Açıklama</th><th>Araç Sayısı</th><th class="text-end">İşlemler</th></tr>
+            </thead>
+            <tbody id="kategoriTablo">
+                <tr><td colspan="4" class="text-center text-muted py-4">Yükleniyor…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Ekle / Düzenle modalı -->
+<div class="modal fade" id="kategoriModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" id="kategoriForm">
+            <div class="modal-header">
+                <h5 class="modal-title" id="kategoriModalBaslik">Yeni Kategori</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" id="kategoriId" value="0" />
+                <div class="mb-3">
+                    <label class="form-label" for="kategoriAd">Kategori Adı</label>
+                    <input type="text" class="form-control" name="Ad" id="kategoriAd" maxlength="50" required />
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" for="kategoriAciklama">Açıklama</label>
+                    <textarea class="form-control" name="Aciklama" id="kategoriAciklama" rows="3" maxlength="250"></textarea>
+                </div>
+                <div class="text-danger small mt-2" id="kategoriHata"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-accent" id="kategoriKaydetBtn">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            const modal = new bootstrap.Modal('#kategoriModal');
+            const url = {
+                liste: '@Url.Action("Liste")',
+                getir: '@Url.Action("Getir")',
+                kaydet: '@Url.Action("Kaydet")',
+                sil: '@Url.Action("Sil")'
+            };
+
+            function guvenli(metin) {
+                return $('<div>').text(metin ?? '').html();
+            }
+
+            // Listeyi sunucudan JSON olarak çek ve tabloyu çiz
+            function listele() {
+                $.getJSON(url.liste, function (veri) {
+                    if (!veri.length) {
+                        $('#kategoriTablo').html('<tr><td colspan="4" class="text-center text-muted py-4">Kategori yok.</td></tr>');
+                        return;
+                    }
+                    const satirlar = veri.map(k => `
+                        <tr>
+                            <td class="fw-semibold">${guvenli(k.ad)}</td>
+                            <td class="text-muted">${guvenli(k.aciklama)}</td>
+                            <td><span class="badge bg-light text-dark">${k.aracSayisi}</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary duzenle-btn" data-id="${k.id}"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger sil-btn" data-id="${k.id}" data-ad="${guvenli(k.ad)}"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>`).join('');
+                    $('#kategoriTablo').html(satirlar);
+                });
+            }
+
+            $('#yeniKategoriBtn').on('click', function () {
+                $('#kategoriForm')[0].reset();
+                $('#kategoriId').val(0);
+                $('#kategoriHata').text('');
+                $('#kategoriModalBaslik').text('Yeni Kategori');
+                modal.show();
+            });
+
+            $('#kategoriTablo').on('click', '.duzenle-btn', function () {
+                $.getJSON(url.getir, { id: $(this).data('id') }, function (r) {
+                    if (!r.basarili) return bildirim(r.mesaj, false);
+                    $('#kategoriId').val(r.veri.id);
+                    $('#kategoriAd').val(r.veri.ad);
+                    $('#kategoriAciklama').val(r.veri.aciklama);
+                    $('#kategoriHata').text('');
+                    $('#kategoriModalBaslik').text('Kategoriyi Düzenle');
+                    modal.show();
+                });
+            });
+
+            $('#kategoriForm').on('submit', function (e) {
+                e.preventDefault();
+                const $btn = $('#kategoriKaydetBtn').prop('disabled', true);
+                $.post(url.kaydet, $(this).serialize())
+                    .done(function (r) {
+                        if (r.basarili) {
+                            modal.hide();
+                            bildirim(r.mesaj);
+                            listele();
+                        } else {
+                            $('#kategoriHata').text(r.mesaj);
+                        }
+                    })
+                    .always(() => $btn.prop('disabled', false));
+            });
+
+            $('#kategoriTablo').on('click', '.sil-btn', function () {
+                if (!confirm(`"${$(this).data('ad')}" kategorisi silinsin mi?`)) return;
+                $.post(url.sil, { id: $(this).data('id') }, function (r) {
+                    bildirim(r.mesaj, r.basarili);
+                    if (r.basarili) listele();
+                });
+            });
+
+            listele();
+        });
+    </script>
+}

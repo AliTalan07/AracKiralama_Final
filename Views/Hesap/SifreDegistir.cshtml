@@ -1,0 +1,41 @@
+@model SifreDegistirViewModel
+@{
+    ViewData["Title"] = "Şifre Değiştir";
+}
+
+<div class="container">
+    <div class="auth-kutu kart-panel">
+        <div class="text-center mb-4">
+            <i class="bi bi-key text-accent" style="font-size:3rem"></i>
+            <h1 class="h4 fw-bold mt-2">Şifre Değiştir</h1>
+            <p class="text-muted small mb-0">Şifreniz en az 6 karakter olmalı ve en az bir rakam içermelidir.</p>
+        </div>
+
+        <form asp-action="SifreDegistir" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="MevcutSifre" class="form-label"></label>
+                <input asp-for="MevcutSifre" class="form-control" />
+                <span asp-validation-for="MevcutSifre" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YeniSifre" class="form-label"></label>
+                <input asp-for="YeniSifre" class="form-control" />
+                <span asp-validation-for="YeniSifre" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YeniSifreTekrar" class="form-label"></label>
+                <input asp-for="YeniSifreTekrar" class="form-control" />
+                <span asp-validation-for="YeniSifreTekrar" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-accent w-100 py-2">Şifremi Değiştir</button>
+        </form>
+
+        <p class="text-center small mt-3 mb-0"><a asp-action="Profil">Profilime dön</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,129 @@
+@model AracFormViewModel
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni Araç" : "Araç Düzenle";
+}
+
+<form asp-action="@(yeni ? "Ekle" : "Duzenle")" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="MevcutResimYolu" />
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="panel">
+                <div class="panel-baslik"><h2>Araç Bilgileri</h2></div>
+                <div class="panel-govde">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Plaka" class="form-label"></label>
+                            <input asp-for="Plaka" class="form-control text-uppercase" placeholder="34 ABC 123" />
+                            <span asp-validation-for="Plaka" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Marka" class="form-label"></label>
+                            <input asp-for="Marka" class="form-control" />
+                            <span asp-validation-for="Marka" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ModelAdi" class="form-label"></label>
+                            <input asp-for="ModelAdi" class="form-control" />
+                            <span asp-validation-for="ModelAdi" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="Yil" class="form-label"></label>
+                            <input asp-for="Yil" class="form-control" />
+                            <span asp-validation-for="Yil" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="YakitTipi" class="form-label"></label>
+                            <select asp-for="YakitTipi" asp-items="Html.GetEnumSelectList<YakitTipi>()" class="form-select"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="VitesTipi" class="form-label"></label>
+                            <select asp-for="VitesTipi" asp-items="Html.GetEnumSelectList<VitesTipi>()" class="form-select"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="KoltukSayisi" class="form-label"></label>
+                            <input asp-for="KoltukSayisi" class="form-control" />
+                            <span asp-validation-for="KoltukSayisi" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="KategoriId" class="form-label"></label>
+                            <select asp-for="KategoriId" asp-items="Model.Kategoriler" class="form-select">
+                                <option value="0">— Seçiniz —</option>
+                            </select>
+                            <span asp-validation-for="KategoriId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="SubeId" class="form-label"></label>
+                            <select asp-for="SubeId" asp-items="Model.Subeler" class="form-select">
+                                <option value="0">— Seçiniz —</option>
+                            </select>
+                            <span asp-validation-for="SubeId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="GunlukFiyat" class="form-label"></label>
+                            <input asp-for="GunlukFiyat" class="form-control" type="number" step="0.01" min="1" />
+                            <span asp-validation-for="GunlukFiyat" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Aciklama" class="form-label"></label>
+                            <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="MusaitMi" class="form-check-input" role="switch" />
+                                <label asp-for="MusaitMi" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="panel">
+                <div class="panel-baslik"><h2>Resim</h2></div>
+                <div class="panel-govde">
+                    <div class="arac-mini mb-3" style="width:100%;height:180px;font-size:3rem" id="resimOnizleme">
+                        @if (!string.IsNullOrEmpty(Model.MevcutResimYolu))
+                        {
+                            <img src="@Model.MevcutResimYolu" alt="" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-image"></i>
+                        }
+                    </div>
+                    <input asp-for="Resim" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="form-text">JPG, PNG veya WEBP · en fazla 3 MB</div>
+                    <span asp-validation-for="Resim" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-3">
+                <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
+                <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Seçilen resmi yüklemeden önce önizle
+        $('#Resim').on('change', function () {
+            const dosya = this.files[0];
+            if (!dosya) return;
+            const okuyucu = new FileReader();
+            okuyucu.onload = e => $('#resimOnizleme').html(`<img src="${e.target.result}" alt="" />`);
+            okuyucu.readAsDataURL(dosya);
+        });
+    </script>
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | YolArkadaşı Araç Kiralama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-car-front-fill text-accent"></i> YolArkadaşı
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="anaMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home")#araclar">Araçlar</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Subeler">Şubelerimiz</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Iletisim">İletişim</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (User.PanelYetkisiVar())
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-sm btn-accent" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-speedometer2"></i> Yönetim Paneli
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> @User.AdSoyad()
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-controller="Hesap" asp-action="Kiralamalarim"><i class="bi bi-calendar-check"></i> Kiralamalarım</a></li>
+                                <li><a class="dropdown-item" asp-controller="Hesap" asp-action="Profil"><i class="bi bi-person-gear"></i> Profilim</a></li>
+                                <li><a class="dropdown-item" asp-controller="Hesap" asp-action="SifreDegistir"><i class="bi bi-key"></i> Şifre Değiştir</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Çıkış Yap</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a></li>
+                        <li class="nav-item"><a class="btn btn-sm btn-accent" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    @if (TempData["Basari"] is string basari)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle"></i> @basari
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        </div>
+    }
+    @if (TempData["Hata"] is string hata)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle"></i> @hata
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        </div>
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer mt-5">
+        <div class="container py-4">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <h5 class="fw-bold"><i class="bi bi-car-front-fill text-accent"></i> YolArkadaşı</h5>
+                    <p class="text-white-50 small mb-0">Türkiye'nin dört bir yanındaki şubelerimizden ekonomikten lükse geniş araç filosu.</p>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="fw-semibold">Bağlantılar</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li><a asp-controller="Hesap" asp-action="Giris">Giriş Yap</a></li>
+                        <li><a asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-semibold">İletişim</h6>
+                    <p class="small text-white-50 mb-1"><i class="bi bi-telephone"></i> 0850 000 00 00</p>
+                    <p class="small text-white-50 mb-0"><i class="bi bi-envelope"></i> destek@arackiralama.com</p>
+                </div>
+            </div>
+            <hr class="border-secondary" />
+            <p class="small text-white-50 mb-0 text-center">&copy; @DateTime.Now.Year YolArkadaşı Araç Kiralama — İnternet Programcılığı I Proje Ödevi</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Bildirimler (SignalR) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="bildirimAlani"></div>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- FİNAL - SignalR: üye, kiralamasının durumu değişince anlık bildirim alır -->
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+        <script src="~/js/uye-bildirim.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

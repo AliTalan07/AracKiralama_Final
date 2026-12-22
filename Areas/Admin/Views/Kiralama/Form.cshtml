@@ -1,0 +1,89 @@
+@model KiralamaFormViewModel
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni Kiralama" : $"Kiralama #{Model.Id} Düzenle";
+}
+
+<div class="panel" style="max-width:820px">
+    <div class="panel-baslik"><h2>@ViewData["Title"]</h2></div>
+    <div class="panel-govde">
+        <form asp-action="@(yeni ? "Ekle" : "Duzenle")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="KullaniciId" class="form-label"></label>
+                    <select asp-for="KullaniciId" asp-items="Model.Kullanicilar" class="form-select">
+                        <option value="0">— Müşteri seçiniz —</option>
+                    </select>
+                    <span asp-validation-for="KullaniciId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="AracId" class="form-label"></label>
+                    <select asp-for="AracId" asp-items="Model.Araclar" class="form-select">
+                        <option value="0">— Araç seçiniz —</option>
+                    </select>
+                    <span asp-validation-for="AracId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="BaslangicTarihi" class="form-label"></label>
+                    <input asp-for="BaslangicTarihi" class="form-control" />
+                    <span asp-validation-for="BaslangicTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="BitisTarihi" class="form-label"></label>
+                    <input asp-for="BitisTarihi" class="form-control" />
+                    <span asp-validation-for="BitisTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Durum" class="form-label"></label>
+                    <select asp-for="Durum" asp-items="Html.GetEnumSelectList<KiralamaDurumu>()" class="form-select"></select>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Not" class="form-label"></label>
+                    <textarea asp-for="Not" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div id="tutarOzet" class="alert alert-light border mt-4 mb-0">
+                Araç ve tarihleri seçince tutar otomatik hesaplanır.
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
+                <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // AJAX: araç / tarih değişince tutarı ve müsaitliği sunucudan hesapla
+        $(function () {
+            const $arac = $('#AracId'), $bas = $('#BaslangicTarihi'), $bit = $('#BitisTarihi'), $ozet = $('#tutarOzet');
+
+            function hesapla() {
+                if ($arac.val() === '0' || !$bas.val() || !$bit.val()) return;
+                $.get('@Url.Action("FiyatHesapla")', {
+                    aracId: $arac.val(), baslangic: $bas.val(), bitis: $bit.val(), haricId: @Model.Id
+                }).done(function (r) {
+                    if (!r.basarili) {
+                        $ozet.attr('class', 'alert alert-warning mt-4 mb-0').text('İade tarihi alış tarihinden sonra olmalı.');
+                        return;
+                    }
+                    const durum = r.musait
+                        ? '<span class="text-success"><i class="bi bi-check-circle"></i> Araç bu tarihlerde müsait</span>'
+                        : '<span class="text-danger"><i class="bi bi-x-circle"></i> Bu tarihlerde çakışan kiralama var</span>';
+                    $ozet.attr('class', 'alert alert-light border mt-4 mb-0')
+                        .html(`<strong>${r.gun} gün</strong> · Toplam: <strong>${tlFormat(r.toplam)}</strong><br>${durum}`);
+                });
+            }
+
+            $arac.add($bas).add($bit).on('change', hesapla);
+            hesapla();
+        });
+    </script>
+}
